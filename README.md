@@ -1,141 +1,79 @@
-# 🛡️ HORUS - Ransomware Canary Protection
+# HORUS
 
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
-![License](https://img.shields.io/badge/license-GNU-green)
+HORUS is a cross-platform **ransomware protection** project focused on early warning from monitored decoy files (canaries), evidence-backed alerts, and carefully controlled response. It targets **Windows and Linux** with a shared detection core and explicit operating-system adapters. HORUS is initially a standalone product, with a future goal of being consumable as a microservice by SentinelForge. It is not intended to be a general endpoint-security suite.
 
-HORUS is a Windows ransomware canary system that detects threats using the Event Log, identifies the malicious **Process ID (PID)**, and executes immediate, automated mitigation.
+> **Status: prototype / rebuild planning.** The current implementation has not been independently validated as endpoint-protection software. Do not deploy it on a production device. Test only in disposable virtual machines. Automated process termination or network isolation can interrupt work and disconnect a device.
 
-It is designed to be an all-in-one, "run and forget" solution. It automatically configures Windows auditing, deploys canaries, and monitors for attacks in real-time.
+## Direction
 
+The proposed implementation is **C# on modern .NET**, with a background service/daemon and a cross-platform desktop UI (proposed: Avalonia). The shared domain and detection logic will not depend on OS APIs. Windows and Linux integrations will be isolated behind platform interfaces, selected and validated at runtime. Keep the initial deployment as a modular monolith, while maintaining clear module boundaries and versioned contracts so detection/alert capabilities can later be extracted for SentinelForge. Compatibility is at the event-contract boundary; HORUS does not need to share SentinelForge's Rust implementation language. See the [SentinelForge integration notes](./docs/integration/SENTINELFORGE.md) and [REBUILD_PLAN.md](./REBUILD_PLAN.md).
 
+HORUS should detect behavior consistent with ransomware activity, explain its evidence, and support safe, recoverable response. Canary interaction is a high-value signal, not proof that a process is ransomware. HORUS must not claim guaranteed prevention or certain attribution based on one signal.
 
-## 📖 Introduction
+## Current repository
 
-Standard ransomware can encrypt thousands of files in minutes. Simple file-watching detectors are often too slow and cannot identify *which process* is responsible for the attack.
+- [HORUS.py](./HORUS.py) is the legacy Windows/Tkinter prototype. It combines canary management, Security Event Log monitoring, hash polling, and response actions; it is not the target architecture.
+- The old `ProcessSuite` executable and bundled shaded JAR were opaque build artifacts with no source in this checkout and have been removed.
+- `original_pom.txt` was an obsolete Java build note and has been removed.
+- Academic reports, presentation, and diagrams are retained as historical material; they are not current product specifications.
+- This project is licensed under GNU GPL v3; see [LICENSE](./LICENSE).
 
-HORUS is different. It implements the professional strategy of using decoy "canary" files tied directly to the **Windows Security Auditing system**. When ransomware (or any unauthorized program) touches a canary file, Windows generates a security event that contains the exact **Process ID (PID)** of the attacker. HORUS instantly catches this event, kills the malicious process, and disconnects the computer from the network to stop the attack dead in its tracks.
+## Proposed architecture
 
-## ✨ Core Features
-
-* **PID-Based Detection:** No guesswork. HORUS identifies the *exact* malicious process PID from the Windows Event Log (Event ID 4663).
-* **Automated Setup:** Automatically enables the required Windows Audit Policy (`auditpol`) and elevates its own privileges (`SeSecurityPrivilege`) to manage security rules.
-* **Automated SACL Deployment:** Programmatically applies the necessary System Access Control List (SACL) audit rules to every canary file it deploys.
-* **Layered Mitigation:** When a threat is detected, HORUS automatically:
-    1.  **Kills** the malicious process by its PID.
-    2.  **Isolates** the machine by disabling all network adapters.
-    3.  (Configurable) **Logs off** the user session to stop all running user processes.
-    4.  (Configurable) **Shuts down** the entire machine as a last resort.
-* **Simple GUI:** A clean Tkinter interface for a 2-step "Initialize" and "Start" process.
-* **Robust and Lightweight:** Uses native Windows APIs for monitoring, resulting in near-zero CPU usage while idle.
-
----
-
-## ⚙️ How It Works
-
-HORUS combines several Windows security features into a single, automated workflow.
-
-1.  [cite_start]**Admin Check:** On launch, the script checks for Administrator privileges and attempts to re-launch itself if not elevated [cite: 26-36].
-2.  **`Initialize System` Button:**
-    * Enables the `SeSecurityPrivilege` for its own process, which is required to modify audit rules.
-    * Runs the `auditpol` command to enable "File System" auditing for the entire OS.
-    * Deploys hidden canary files (e.g., `Budget_Secret_0.xlsx`) into protected user directories.
-    * Applies a **SACL** (audit rule) to each canary file. This tells Windows, "Log an event if *anyone* tries to write to or delete this specific file".
-3.  **`Start Protection` Button:**
-    * Starts a monitoring thread that "listens" to the Windows Security Event Log in real-time.
-4.  **Attack Scenario:**
-    * Ransomware starts encrypting files and eventually accesses a canary file.
-    * Windows Security immediately generates **Event ID 4663** ("An attempt was made to access an object").
-    * This event log entry contains the **Process ID (PID)** and name of the ransomware executable.
-    * The HORUS monitor reads the event, parses the data, and checks the process name against a `trusted_processes` list.
-    * If the process is not trusted, HORUS triggers the `MitigationHandler`.
-5.  **Mitigation:**
-    * The `MitigationHandler` instantly calls `taskkill /F /PID <PID>` (with a `wmic` fallback) to terminate the ransomware process.
-    * It then runs a PowerShell command to disable all active network adapters, stopping lateral movement.
-    * Finally, it displays a "RANSOMWARE DETECTED" alert to the user.
-
----
-
-## 🚀 Getting Started
-
-### Requirements
-
-* **OS:** Windows 10, Windows 11, or Windows Server.
-* **Privileges:** **Administrator** (non-negotiable). The script will try to self-elevate.
-* **Python:** 3.8 or newer.
-* **Dependencies:** `pywin32`
-
-### Installation
-
-1.  Clone this repository:
-    ```bash
-    git clone [https://github.com/your-username/horus-ransomware.git](https://github.com/your-username/horus-ransomware.git)
-    cd horus-ransomware
-    ```
-
-2.  Install the required `pywin32` library:
-    ```bash
-    pip install pywin32
-    ```
-
-### Usage
-
-You **must** run the script as an Administrator.
-
-1.  Right-click your terminal (PowerShell or CMD) and select "Run as administrator".
-2.  Navigate to the script directory and run it:
-    ```bash
-    python .\horusV3_claude_series.py
-    ```
-
-**Step 1: Initialize**
-* Click the **`⚙️ Initialize System`** button.
-* This is a one-time setup. It will enable Windows auditing and deploy the canary files. The log window will show the progress.
-
-**Step 2: Start Protection**
-* After initialization is complete, click the **`▶ Start Protection`** button.
-* The status will change to "Running," and HORUS is now actively monitoring your system.
-* You can minimize the window, and it will continue to run.
-
----
-
-## 🔧 Configuration
-
-All settings can be easily modified in the `HorusConfig` dataclass at the top of the script (around line 40).
-
-```python
-@dataclass
-class HorusConfig:
-    # --- DANGEROUS ---
-    # Enable these for a more aggressive response
-    auto_logoff_user: bool = False  
-    auto_shutdown_system: bool = False
-
-    # --- TUNING ---
-    # Add programs here to prevent false positives
-    trusted_processes: List[str] = field(default_factory=lambda: [
-        "explorer.exe",
-        "notepad.exe",
-        # ... more processes
-    ])
-
-    # --- DEPLOYMENT ---
-    # Add more folders to protect
-    protected_directories: List[str] = field(default_factory=list)
-    canary_count: int = 5
+```text
+HORUS.Desktop (Avalonia)
+          │ authenticated local IPC
+          ▼
+HORUS.Service / HORUS.Daemon ─────── structured local audit store
+          │
+  HORUS.Application + HORUS.Domain
+  normalized events, canary correlation,
+  evidence, health, response policy
+          │ interfaces
+          ├── HORUS.Platform.Windows
+          │     Windows Event Log, ACL/SACL, process and service APIs
+          └── HORUS.Platform.Linux
+                audit event source, filesystem permissions,
+                process identity, systemd integration
 ```
 
-## ⚠️ CRITICAL WARNING ⚠️
-This is not a toy. This is a powerful, destructive security tool.
+Linux event collection must distinguish **file-change observation** from **process attribution**: inotify reports filesystem activity but does not identify the process responsible. Attribution requires a separately configured and tested source such as Linux Audit (`auditd`), with explicit handling for missing permissions, rules, backlog/loss, and distribution differences. Neither platform should report healthy monitoring when its event source is unavailable.
 
-By design, this script automatically kills processes and disables all network connectivity when triggered.
+Start as a modular monolith. Keep module APIs and alert/event schemas explicit and versioned; avoid coupling the domain to desktop UI, storage, or OS adapters. Do not add separately deployed services until the SentinelForge integration is ready to define real deployment, authentication, tenancy, and availability requirements.
 
-Enabling auto_logoff_user or auto_shutdown_system is even more drastic and will result in immediate session termination or system shutdown without warning.
+## Ransomware-focused scope
 
-ALWAYS test this tool in a safe, isolated virtual machine (VM) before deploying it on a real system. The authors are not responsible for any data loss, system instability, or network issues caused by its use.
+- **In scope:** canary lifecycle and integrity; correlation of canary access with process/file events; ransomware-relevant alert evidence and confidence; monitoring health; operator-guided containment; auditable recovery.
+- **Out of scope for the initial product:** antivirus/signature scanning, exploit prevention, general EDR telemetry, vulnerability management, compliance dashboards, fleet/cloud management, and automated forensic collection unrelated to canary-triggered incidents.
+- **Response philosophy:** detect and explain first. Observe-only is the default. Optional containment actions are narrow, explicit, and designed around recovery from a false positive.
 
-## 📄 License
-This project is licensed under the MIT License. See the LICENSE file for details.
+## Safety and reliability principles
 
-## 🎓 Acknowledgments
-This project is a Python implementation of the ransomware canary strategy detailed in the "Stopping Ransomware via Canary File Triggers on Windows" technical document.
+1. Observe-only is the default; no automatic process kill, logoff, shutdown, or network changes.
+2. Preserve event evidence and show uncertainty. A canary hash change alone cannot identify the writer.
+3. Keep privileged operations in a narrowly scoped service/daemon; never elevate the UI wholesale.
+4. Do not trust process names as a security boundary. Exclusions are narrow, documented, and visible.
+5. Handle event gaps, duplicate/out-of-order events, restarts, permission failures, clock changes, and storage errors explicitly.
+6. Track the OS configuration HORUS changes and restore only settings it can prove it owns.
+7. Collect only necessary endpoint data, document retention, and protect local audit/configuration data.
+8. Build releases reproducibly from source with a dependency inventory and traceable artifacts.
+
+## Development
+
+The first .NET foundation and a basic cross-platform filesystem-notification monitor are in place. The monitor accepts existing canary file paths and reports write/create, delete, and rename notifications. It does **not** enroll canaries, reliably attribute events to processes, or yet use Windows Security Event Log/Linux Audit. Filesystem notifications can be missed and should not be treated as a production-grade ransomware sensor.
+
+Requirements: .NET 10 SDK. The repository pins the SDK feature-band baseline in [`global.json`](./global.json).
+
+```powershell
+dotnet restore Horus.sln
+dotnet build Horus.sln --no-restore
+dotnet run --project src/Horus.Service/Horus.Service.csproj -- monitor <canary-file> [<canary-file> ...]
+```
+
+Pass only dedicated decoy files as canaries, not ordinary user documents. Monitoring is observe-only: HORUS will not modify files, kill processes, or change network settings. Stop with Ctrl+C.
+
+See [REBUILD_PLAN.md](./REBUILD_PLAN.md) for the implementation sequence and platform support decisions. The legacy prototype is for behavior discovery only.
+
+## License
+
+HORUS is licensed under GNU GPL v3. See [LICENSE](./LICENSE).

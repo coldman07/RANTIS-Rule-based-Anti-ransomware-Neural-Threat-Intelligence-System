@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Horus.Domain\Horus.Domain.csproj" />
+    <ProjectReference Include="..\Horus.Application\Horus.Application.csproj" />
+    <ProjectReference Include="..\Horus.Platform.Windows\Horus.Platform.Windows.csproj" />
+    <ProjectReference Include="..\Horus.Platform.Linux\Horus.Platform.Linux.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,38 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Horus.Domain", "src\Horus.Domain\Horus.Domain.csproj", "{48DF303D-2469-48F9-A23E-BF83AACD9201}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Horus.Application", "src\Horus.Application\Horus.Application.csproj", "{B52CD41E-9B25-4E7E-BC20-B0174A8DF4D7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Horus.Platform.Windows", "src\Horus.Platform.Windows\Horus.Platform.Windows.csproj", "{3B68C20E-9D43-456E-9B55-85944B2D6CBA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Horus.Platform.Linux", "src\Horus.Platform.Linux\Horus.Platform.Linux.csproj", "{24833321-2148-4BBA-8332-28BFBFCB9F08}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Horus.Service", "src\Horus.Service\Horus.Service.csproj", "{93E33045-1F16-430F-B171-D8BC1E08B2DB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{48DF303D-2469-48F9-A23E-BF83AACD9201}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48DF303D-2469-48F9-A23E-BF83AACD9201}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48DF303D-2469-48F9-A23E-BF83AACD9201}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48DF303D-2469-48F9-A23E-BF83AACD9201}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B52CD41E-9B25-4E7E-BC20-B0174A8DF4D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B52CD41E-9B25-4E7E-BC20-B0174A8DF4D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B52CD41E-9B25-4E7E-BC20-B0174A8DF4D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B52CD41E-9B25-4E7E-BC20-B0174A8DF4D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B68C20E-9D43-456E-9B55-85944B2D6CBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B68C20E-9D43-456E-9B55-85944B2D6CBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B68C20E-9D43-456E-9B55-85944B2D6CBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B68C20E-9D43-456E-9B55-85944B2D6CBA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{93E33045-1F16-430F-B171-D8BC1E08B2DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{93E33045-1F16-430F-B171-D8BC1E08B2DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{93E33045-1F16-430F-B171-D8BC1E08B2DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{93E33045-1F16-430F-B171-D8BC1E08B2DB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

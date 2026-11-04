@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Horus.Application\Horus.Application.csproj" />
+  </ItemGroup>
+</Project>
